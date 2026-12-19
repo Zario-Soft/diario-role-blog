@@ -1,33 +1,66 @@
+import { useEffect, useRef, useState } from 'react';
 import { pageRoutes } from 'src/routes';
 import * as Styled from './styles'
 
 interface StickyHeaderProps {
-    hideMenu?:boolean,
+    hideMenu?: boolean,
 }
 
-function StickyHeader(props: StickyHeaderProps) {
-    window.onscroll = () => {
-        const header = document.getElementById("myHeader");
-        const sticky = header?.offsetTop ?? -1;
-        if (window.pageYOffset > sticky) {
-            header?.classList.add("sticky");
-        } else {
-            header?.classList.remove("sticky");
-        }
-    }
+function StickyHeader({ hideMenu = false }: StickyHeaderProps) {
+    const placeholderRef = useRef<HTMLDivElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const [isStuck, setIsStuck] = useState(false);
+    const [menuHeight, setMenuHeight] = useState(0);
+
+    useEffect(() => {
+        if (hideMenu) return;
+
+        let frame = 0;
+
+        const update = () => {
+            frame = 0;
+            const placeholder = placeholderRef.current;
+            const menu = menuRef.current;
+            if (!placeholder || !menu) return;
+
+            // The placeholder keeps its place in the page flow, so its position
+            // tells us when the menu should switch to fixed mode.
+            setIsStuck(placeholder.getBoundingClientRect().top <= 0);
+            setMenuHeight(menu.offsetHeight);
+        };
+
+        const requestUpdate = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        update();
+        window.addEventListener('scroll', requestUpdate, { passive: true });
+        window.addEventListener('resize', requestUpdate);
+
+        return () => {
+            window.removeEventListener('scroll', requestUpdate);
+            window.removeEventListener('resize', requestUpdate);
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, [hideMenu]);
 
     return <>
         <Styled.Container>
             <img src='/logo_panel.png' alt="Diário de Rolê - Logo do blog" />
-            {!props.hideMenu && <div className="header" id="myHeader">
-                <nav>
-                    <a href="/#sobre">Sobre</a> |&nbsp; 
-                    <a href={pageRoutes.FORMULARIO}>Contato</a> |&nbsp;
-                    <a href="/#parceria">Parcerias</a> |&nbsp;
-                    <a href="/#indicacoes">Indicações</a> |&nbsp;
-                    <a href="/#videos">Videos</a>                    
-                </nav>
-            </div>}
+            {!hideMenu && <Styled.Placeholder
+                ref={placeholderRef}
+                $height={isStuck ? menuHeight : undefined}
+            >
+                <Styled.Menu ref={menuRef} $stuck={isStuck}>
+                    <nav>
+                        <a href="/#sobre">Sobre</a>
+                        <a href={pageRoutes.FORMULARIO}>Contato</a>
+                        <a href="/#parceria">Parcerias</a>
+                        <a href="/#indicacoes">Indicações</a>
+                        <a href="/#videos">Vídeos</a>
+                    </nav>
+                </Styled.Menu>
+            </Styled.Placeholder>}
         </Styled.Container>
     </>
 }
