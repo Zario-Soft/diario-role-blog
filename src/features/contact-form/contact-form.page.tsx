@@ -2,6 +2,7 @@ import { Checkbox, FormControl, FormControlLabel, InputLabel, Select, TextField 
 import { useState } from "react";
 import StickyHeader from "src/components/StickyHeader";
 import './contact-form.css'
+import './contact-form.layout.css'
 import LimitedTextField from "src/components/LimitedTextField/limited-text-field.component";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -107,174 +108,189 @@ export default function ContactForm() {
     return <ThemeProvider theme={themeMode}>
         <GlobalStyle theme={themeMode} />
         <StickyHeader />
-        <div className="container">
-            {sent ? <>
-                <h5>{'Sua mensagem foi enviada com sucesso!'}</h5>
-                <a className="back" href="/">{'Voltar ao inicio'}</a>
-            </> : <>
-                <h1>Formulario de contato</h1>
-                <h5>{'Preencha os dados a seguir para que nosso orçamento seja o mais assertivo para o seu caso.'}</h5>
+        <main className="contact-page">
+            {sent ? <section className="contact-success">
+                <h1>Mensagem enviada!</h1>
+                <p>Sua mensagem foi enviada com sucesso!</p>
+                <a className="back-link" href="/">Voltar ao início</a>
+            </section> : <div className="contact-card">
+                <header className="contact-intro">
+                    <h1>Formulário de contato</h1>
+                    <p>Preencha os dados a seguir para que nosso orçamento seja o mais assertivo para o seu caso.</p>
+                </header>
 
-                <LimitedTextField
-                    maxLength={80}
-                    className='txt-box txt-box-medium'
-                    id="nome"
-                    label="Nome e sobrenome"
-                    variant="standard"
-                    value={form.nome}
-                    onChange={(e) => setForm(f => ({ ...f, nome: e.target.value }))}
-                    error={!form.nome || form.nome.trim() === ''}
-                    helperText={!form.nome || form.nome.trim() === '' ? 'Campo obrigatório' : ''}
-                />
+                <fieldset className="form-section">
+                    <legend>Sobre você</legend>
+                    <div className="form-grid">
+                        <LimitedTextField
+                            fullWidth
+                            maxLength={80}
+                            id="nome"
+                            label="Nome e sobrenome"
+                            variant="standard"
+                            value={form.nome}
+                            onChange={(e) => setForm(f => ({ ...f, nome: e.target.value }))}
+                            error={!form.nome || form.nome.trim() === ''}
+                            helperText={!form.nome || form.nome.trim() === '' ? 'Campo obrigatório' : ''}
+                        />
 
-                <LimitedTextField
-                    maxLength={30}
-                    className='txt-box txt-box-medium'
-                    id="wpp-contato"
-                    label="Whatsapp"
-                    variant="standard"
-                    value={form.whatsapp}
-                    onChange={(e) => setForm(f => ({ ...f, whatsapp: e.target.value }))}
-                    error={!form.whatsapp || form.whatsapp.trim() === ''}
-                    helperText={'Obrigatório (Adicione o código do país. Ex: +553298852-2331)'}
-                />
-                <LimitedTextField
-                    maxLength={30}
-                    className='txt-box txt-box-medium'
-                    id="email-contato"
-                    label="E-mail (opcional)"
-                    type="email"
-                    variant="standard"
-                    value={form.email}
-                    onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
-                />
-                <TextField
-                    className='txt-box txt-box-medium'
-                    id="numero-pessoas"
-                    label="Quantas pessoas virão com você?"
-                    variant="standard"
-                    type="number"
-                    value={form.quantasPessoasMais}
-                    onChange={(e) => setForm(f => ({ ...f, quantasPessoasMais: parseInt(e.target.value) || 0 }))}
-                />
+                        <LimitedTextField
+                            fullWidth
+                            maxLength={30}
+                            id="wpp-contato"
+                            label="Whatsapp"
+                            variant="standard"
+                            value={form.whatsapp}
+                            onChange={(e) => setForm(f => ({ ...f, whatsapp: e.target.value }))}
+                            error={!form.whatsapp || form.whatsapp.trim() === ''}
+                            helperText={'Obrigatório (adicione o código do país. Ex: +553298852-2331)'}
+                        />
 
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    {form.quantasPessoasMais && form.quantasPessoasMais > 0 ? <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={form.vemComCriancas}
-                                onChange={async (e) => setForm(f => ({ ...f, vemComCriancas: e.target.checked }))}
-                                name="vem_com_criancas"
-                                color="primary"
+                        <LimitedTextField
+                            fullWidth
+                            maxLength={30}
+                            id="email-contato"
+                            label="E-mail (opcional)"
+                            type="email"
+                            variant="standard"
+                            value={form.email}
+                            onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
+                        />
+
+                        <LimitedTextField
+                            fullWidth
+                            maxLength={50}
+                            id="area-trabalho-atual"
+                            label="Área de trabalho atual"
+                            variant="standard"
+                            value={form.areaTrabalho}
+                            onChange={(e) => setForm(f => ({ ...f, areaTrabalho: e.target.value }))}
+                        />
+                    </div>
+                </fieldset>
+
+                <fieldset className="form-section">
+                    <legend>Sua mudança</legend>
+                    <div className="form-grid">
+                        <TextField
+                            fullWidth
+                            id="numero-pessoas"
+                            label="Quantas pessoas virão com você?"
+                            variant="standard"
+                            type="number"
+                            value={form.quantasPessoasMais}
+                            onChange={(e) => setForm(f => ({ ...f, quantasPessoasMais: parseInt(e.target.value) || 0 }))}
+                        />
+
+                        <FormControl fullWidth variant="standard">
+                            <InputLabel shrink htmlFor="quando-pretende-mudar">
+                                Quando pretende se mudar?
+                            </InputLabel>
+                            <Select
+                                native
+                                id="quando-pretende-mudar"
+                                value={form.quandoVem}
+                                onChange={(e) => setForm(f => ({ ...f, quandoVem: e.target.value as QuandoVemType }))}
+                            >
+                                <option value={'Ainda não sabe'}>Ainda não sei</option>
+                                <option value={'Esse ano'}>Esse ano</option>
+                                <option value={'Ano que vem'}>Ano que vem</option>
+                                <option value={'Daqui a dois anos'}>Daqui a dois anos</option>
+                            </Select>
+                        </FormControl>
+
+                        <div className="checkbox-list span-2">
+                            {form.quantasPessoasMais && form.quantasPessoasMais > 0 ? <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={form.vemComCriancas}
+                                        onChange={(e) => setForm(f => ({ ...f, vemComCriancas: e.target.checked }))}
+                                        name="vem_com_criancas"
+                                        color="primary"
+                                    />
+                                }
+                                label="Virão crianças comigo"
+                                id="virao-criancas"
+                            /> : null}
+
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={form.temDocumento}
+                                        onChange={(e) => setForm(f => ({ ...f, temDocumento: e.target.checked }))}
+                                        name="possui_visto"
+                                        color="primary"
+                                    />
+                                }
+                                label="Possuo visto/documentos para viver e trabalhar na Espanha"
+                                id="possui-visto"
                             />
-                        }
-                        label="Virão crianças comigo"
-                        id="virao-criancas"
-                    /> : <></>}
 
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={form.temDocumento}
-                                onChange={async (e) => setForm(f => ({ ...f, temDocumento: e.target.checked }))}
-                                name="possui_visto"
-                                color="primary"
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={form.vemComEmpregoGarantido}
+                                        onChange={(e) => setForm(f => ({ ...f, vemComEmpregoGarantido: e.target.checked }))}
+                                        name="vem_com_emprego_garantido"
+                                        color="primary"
+                                    />
+                                }
+                                label="Estou indo com emprego garantido"
+                                id="vem-com-emprego-garantido"
                             />
-                        }
-                        label="Possuo visto/documentos para viver e trabalhar na Espanha"
-                        id="possui-visto"
-                    />
 
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={form.vemComEmpregoGarantido}
-                                onChange={async (e) => setForm(f => ({ ...f, vemComEmpregoGarantido: e.target.checked }))}
-                                name="vem_com_emprego_garantido"
-                                color="primary"
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={form.jaViveuFora}
+                                        onChange={(e) => setForm(f => ({ ...f, jaViveuFora: e.target.checked }))}
+                                        name="ja_viveu_fora"
+                                        color="primary"
+                                    />
+                                }
+                                label="Já vivi em outro país além do Brasil"
+                                id="ja-viveu-fora"
                             />
-                        }
-                        label="Estou indo com emprego garantido"
-                        id="vem-com-emprego-garantido"
-                    />
 
-
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={form.jaViveuFora}
-                                onChange={async (e) => setForm(f => ({ ...f, jaViveuFora: e.target.checked }))}
-                                name="ja_viveu_fora"
-                                color="primary"
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={form.falaOutrosIdiomas}
+                                        onChange={(e) => setForm(f => ({ ...f, falaOutrosIdiomas: e.target.checked }))}
+                                        name="fala_outros_idiomas"
+                                        color="primary"
+                                    />
+                                }
+                                label="Falo outro(s) idioma(s)"
+                                id="outros-idiomas"
                             />
-                        }
-                        label="Já vivi em outro país além do Brasil"
-                        id="ja-viveu-fora"
-                    />
+                        </div>
+                    </div>
+                </fieldset>
 
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={form.falaOutrosIdiomas}
-                                onChange={async (e) => setForm(f => ({ ...f, falaOutrosIdiomas: e.target.checked }))}
-                                name="fala_outros_idiomas"
-                                color="primary"
-                            />
-                        }
-                        label="Falo outro(s) idioma(s)"
-                        id="outros-idiomas"
-                    />
+                <fieldset className="form-section">
+                    <legend>Suas perspectivas</legend>
+                    <div className="form-grid">
+                        <LimitedTextField
+                            fullWidth
+                            maxLength={300}
+                            id="perspectivas-malaga"
+                            label="Quais suas perspectivas sobre Málaga?"
+                            variant="outlined"
+                            multiline
+                            rows={4}
+                            className="span-2"
+                            value={form.perspectivaMalaga}
+                            onChange={(e) => setForm(f => ({ ...f, perspectivaMalaga: e.target.value }))}
+                        />
+                    </div>
+                </fieldset>
+
+                <div className="form-actions">
+                    <RoundedButton caption={'Solicitar Orçamento'} onClick={onSendInfo} />
                 </div>
-
-                <FormControl variant="standard">
-                    <InputLabel
-                    shrink
-                    >{'Quando pretende se mudar?'}</InputLabel>
-                    <Select
-                        native
-                        key={'quando-pretende-mudar'}
-                        onChange={(e) => setForm(f => ({ ...f, quandoVem: e.target.value as QuandoVemType }))}
-                        id={'quando-pretende-mudar'}
-                        value={form.quandoVem}
-                        label={'Teste'}
-                        sx={{ width: 380, mb: '20px' }}                        
-                    >
-                        <option value={'Ainda não sabe'}>Ainda não sei</option>
-                        <option value={'Esse ano'}>Esse ano</option>
-                        <option value={'Ano que vem'}>Ano que vem</option>
-                        <option value={'Daqui a dois anos'}>Daqui a dois anos</option>
-                    </Select>
-                </FormControl>
-
-                <LimitedTextField
-                    maxLength={50}
-                    className='txt-box txt-box-medium'
-                    id="area-trabalho-atual"
-                    label="Área de trabalho atual"
-                    variant="standard"
-                    value={form.areaTrabalho}
-                    onChange={(e) => setForm(f => ({ ...f, areaTrabalho: e.target.value }))}
-                />
-
-                <LimitedTextField
-                    maxLength={300}
-                    className='txt-box txt-box-medium'
-                    id="perspectivas-malaga"
-                    label="Quais suas perspectivas sobre Málaga?"
-                    variant="outlined"
-                    multiline
-                    rows={4}
-                    value={form.perspectivaMalaga}
-                    onChange={(e) => setForm(f => ({ ...f, perspectivaMalaga: e.target.value }))}
-                />
-
-                <RoundedButton caption={'Solicitar Orçamento'} style={{
-                    textAlign: 'center'
-                }}
-                    onClick={onSendInfo}
-                />
-            </>}
-        </div>
+            </div>}
+        </main>
 
     </ThemeProvider>
 }
